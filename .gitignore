@@ -1,0 +1,6 @@
+# Local environment and IDE settings
+.env
+.env.*
+!.env.example
+.idea/
+*.iml
