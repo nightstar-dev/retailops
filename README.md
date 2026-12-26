@@ -2,47 +2,35 @@
 
 **Nightstar Dev by Josue Noukeu — Learn. Build. Automate. Improve.**
 
-RetailOps is an independent full-stack learning project exploring fictional retail product management, inventory and simulated checkout workflows. It is not affiliated with any retailer.
+Independent full-stack learning project for fictional retail product and stock management. Not affiliated with any retailer.
 
-## Project status
+## Status
 
-Early prototype. A React UI scaffold, a Spring Boot backend, a product model and a read-only product API are present. This review branch corrects persistence annotations and repository typing and externalizes credentials. Runtime verification is pending. Product creation, inventory transactions, checkout and reporting are not implemented.
-
-## Technology stack
-
-- Java 21, Spring Boot 4.1.1 (declared), Spring Web MVC and Spring Data JPA
-- PostgreSQL and Maven Wrapper
-- React 19, JavaScript, Vite and ESLint
+Review branch: product list/create/edit/delete, validation, a local token gate, SQL migration, React catalog, Docker Compose and CI definitions are implemented in source. Full backend/integration build and deployment are pending verification. Checkout, sales reporting, multi-user access and production deployment are not implemented.
 
 ## Architecture
 
-```text
-frontend/ (React UI — not yet connected)
-backend/backend/ (Spring Boot)
-  ProductController -> ProductService -> ProductRepository -> PostgreSQL
+```mermaid
+flowchart LR
+    UI[React catalog] -->|local API token| API[Spring MVC]
+    API --> S[Product service]
+    S --> R[JPA repository]
+    R --> DB[(PostgreSQL)]
+    F[Flyway migration] --> DB
 ```
 
-## API in source
+Java 21, Spring Boot 4.1.1 (declared), Spring Data JPA, Flyway, PostgreSQL, React 19/Vite, Maven, Docker.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | /api/health | Basic backend status |
-| GET | /api/products | Product listing |
+## Local development
 
-## Local setup (pending runtime verification)
-
-Prerequisites: JDK 21, PostgreSQL, npm and a compatible Node.js version. Create a local database named `retailops` and a dedicated database user with only the permissions needed for this local demo.
-
-Set `DB_URL`, `DB_USER` and `DB_PASSWORD` in the backend process environment. See `.env.example` for names and a non-secret example. Spring Boot does not load that file automatically. Never commit your password or reuse previously exposed credentials.
+Use a fresh PostgreSQL database named `retailops_v2` (do not point Flyway at an existing unversioned schema). Back up the earlier development database separately. Set DB_URL, DB_USER, DB_PASSWORD and RETAILOPS_API_TOKEN in the backend process environment. Generate a random URL-safe token of 32–128 characters; never commit it. The example file lists variable names, not real secrets.
 
 ```bash
 cd backend/backend
 ./mvnw spring-boot:run
 ```
 
-Windows: run `.\mvnw.cmd spring-boot:run` in PowerShell instead. The backend is configured to bind to 127.0.0.1. The schema update setting is for local development only.
-
-In another terminal:
+Windows: use `.\mvnw.cmd spring-boot:run`. In another terminal:
 
 ```bash
 cd frontend
@@ -50,18 +38,20 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Verify the backend separately at `http://127.0.0.1:8080/api/health` and `/api/products`.
+Enter the same token into the local UI. The UI holds it in memory only. Vite proxies /api to the backend. No real store data.
+
+Alternatively copy `.env.example` to `.env`, set a fresh password and token, then run `docker compose up --build` at the repository root and visit http://127.0.0.1:8081. The application is bound to loopback; the database and backend are not published as host ports. Compose uses a local demo DB owner, not a production least-privilege deployment.
+
+## Endpoints
+
+GET /api/health is public on localhost. All /api/products operations require the X-Nightstar-Token header: GET list and /{id}, POST create, PUT /{id} update, DELETE /{id}. Invalid data returns 400, duplicate barcode 409, absent record 404.
+
+## Quality
+
+CI defines Java verification against a disposable PostgreSQL service and frontend lint, Node tests and build. Run `npm test` in frontend. Backend integration tests require a **separate disposable database** and the test token `retailops-ci-test-token-000000000000` (test-only fixed value). Run the backend Maven wrapper with verify. Inspect actual Actions results before claiming a successful build.
 
 ## Roadmap
 
-- Verify startup and add automated tests.
-- Connect the frontend to the product API.
-- Implement validated product CRUD and inventory workflows.
-- Introduce migrations, authentication, CI and container-based development.
-- Explore simulated checkout and sales reporting.
+Stock operations with audit history, checkout simulation, production identity, role-based access, scalable pagination, observability and cloud release after verified tests.
 
-Use only fictional data. Authentication is not implemented; do not expose this prototype to the public internet.
-
-## License
-
-No license has been selected yet.
+Security: local demonstration only. Rotate any credentials committed previously. Token authentication is not production identity management. No license selected.
