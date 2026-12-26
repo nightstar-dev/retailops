@@ -1,6 +1,7 @@
 package com.retailops.backend.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -15,10 +16,15 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 64)
     private String barcode;
+    @Column(nullable = false, length = 150)
     private String name;
+    @Column(nullable = false, length = 100)
     private String category;
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
+    @Column(nullable = false)
     private Integer stockQuantity;
 
     // No-args constructor — required by JPA
