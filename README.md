@@ -6,7 +6,7 @@ Independent full-stack learning project for fictional retail product and stock m
 
 ## Status
 
-Review branch: product list/create/edit/delete, validation, a local token gate, SQL migration, React catalog, Docker Compose and CI definitions are implemented in source. Full backend/integration build and deployment are pending verification. Checkout, sales reporting, multi-user access and production deployment are not implemented.
+Review branch: product list/create/edit/delete, validation, a local token gate, SQL migration, React catalog, Docker Compose and CI definitions are implemented in source. Backend integration and frontend build passed on the earlier reviewed commit; the updated frontend lockfile passed local lint, two tests, build and an npm audit with zero reported findings on 26 December 2026. Docker/browser checks are defined in CI; inspect the latest run before claiming success. Checkout, sales reporting, multi-user access and production deployment are not implemented.
 
 ## Architecture
 
@@ -48,7 +48,7 @@ GET /api/health is public on localhost. All /api/products operations require the
 
 ## Quality
 
-CI defines Java verification against a disposable PostgreSQL service and frontend lint, Node tests and build. Run `npm test` in frontend. Backend integration tests require a **separate disposable database** and the test token `retailops-ci-test-token-000000000000` (test-only fixed value). Run the backend Maven wrapper with verify. Inspect actual Actions results before claiming a successful build.
+CI defines Java verification against a disposable PostgreSQL service and frontend lint, Node tests and build. Run `npm test` in frontend. Backend integration tests require a **separate disposable database** and the test token `retailops-ci-test-token-000000000000` (test-only fixed value). Run the backend Maven wrapper with verify. CI also blocks high/critical npm audit findings and starts an isolated Docker Compose stack for a browser CRUD smoke test. Inspect actual Actions results for the current commit.
 
 ## Roadmap
 
